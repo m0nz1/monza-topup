@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
-import { Denomination } from "@workspace/api-client-react/src/generated/api.schemas";
+import { Denomination } from "@workspace/api-client-react";
 
 export default function ProductDetail() {
   const params = useParams();
