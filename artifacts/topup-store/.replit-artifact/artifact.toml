@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "TopUp Store"
+version = "1.0.0"
+id = "artifacts/topup-store"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20169
+
+[services.development]
+run = "pnpm --filter @workspace/topup-store run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/topup-store", "run", "build" ]
+publicDir = "artifacts/topup-store/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20169"
+BASE_PATH = "/"
