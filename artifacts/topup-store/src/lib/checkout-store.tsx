@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, ReactNode } from "react";
-import { Product, Denomination } from "@workspace/api-client-react/src/generated/api.schemas";
+import { Product, Denomination } from "@workspace/api-client-react";
 
 interface CheckoutState {
   product: Product | null;
