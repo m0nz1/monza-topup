@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
 import cors from "cors";
-import pinoHttp from "pino-http";
+import pinoHttp = require("pino-http"); // 🔥 pakai ini biar ga error
 import router from "./routes";
 import { logger } from "./lib/logger";
 
@@ -12,7 +12,7 @@ app.use(
     serializers: {
       req(req: Request) {
         return {
-          id: (req as any).id, // karena pino nambahin id sendiri
+          id: (req as any).id, // pino inject id sendiri
           method: req.method,
           url: req.url?.split("?")[0],
         };
