@@ -106,9 +106,9 @@ export default function Products() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.5) }}
               >
-                <Card className="group h-full border-[3px] border-black bg-white rounded-none brutal-shadow hover-brutal transition-all cursor-pointer overflow-visible">
-                  <CardContent className="p-0 flex flex-col h-full">
-                    <div className="aspect-[4/5] relative overflow-hidden border-b-[3px] border-black bg-muted">
+                <Card className="group border-[3px] border-black bg-white rounded-none brutal-shadow hover-brutal transition-all cursor-pointer overflow-visible">
+                  <CardContent className="p-0 flex flex-col">
+                    <div className="h-44 relative overflow-hidden border-b-[3px] border-black bg-muted flex-shrink-0">
                       <img 
                         src={product.imageUrl || `https://ui-avatars.com/api/?name=${product.name}&background=random&size=400`} 
                         alt={product.name}
@@ -117,12 +117,13 @@ export default function Products() {
                       {product.isPopular && (
                         <div className="absolute top-2 right-2 z-20 bg-primary text-black border-[2px] border-black font-black px-2 py-0.5 text-xs shadow-[2px_2px_0px_0px_#000]">HOT</div>
                       )}
+                      {product.isNew && (
+                        <div className="absolute top-2 left-2 z-20 bg-blue-500 text-white border-[2px] border-black font-black px-2 py-0.5 text-xs shadow-[2px_2px_0px_0px_#000]">NEW</div>
+                      )}
                     </div>
-                    <div className="p-4 bg-white flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="text-xs font-black mb-1 uppercase tracking-wider bg-accent text-white inline-block px-1 border border-black">{product.publisher}</div>
-                        <h3 className="font-black text-base leading-tight uppercase line-clamp-2">{product.name}</h3>
-                      </div>
+                    <div className="p-4 bg-white h-20 flex flex-col justify-center">
+                      <div className="text-xs font-black mb-1 uppercase tracking-wider bg-accent text-white inline-block px-1 border border-black w-fit">{product.publisher}</div>
+                      <h3 className="font-black text-sm leading-tight uppercase line-clamp-2">{product.name}</h3>
                     </div>
                   </CardContent>
                 </Card>
