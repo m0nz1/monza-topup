@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "u9Fis27QIEHKxHmBqGM6Q"
+uri = "file://artifacts/topup-store/public/thumbnails/mobile-legends.png"
+type = "image"
+title = "mobile legends game art"
+
+[[generated]]
+id = "zV94CsNhQgGgejInnLciU"
+uri = "file://artifacts/topup-store/public/thumbnails/free-fire.png"
+type = "image"
+title = "free fire game art"
+
+[[generated]]
+id = "fBOjollOp4Vnf4Ec6QcUr"
+uri = "file://artifacts/topup-store/public/thumbnails/pubg.png"
+type = "image"
+title = "pubg mobile game art"
+
+[[generated]]
+id = "JmL0lYKLoUgDNsmnr7fug"
+uri = "file://artifacts/topup-store/public/thumbnails/genshin.png"
+type = "image"
+title = "genshin impact game art"
+
+[[generated]]
+id = "gbOuBFpTmWvU9nBbnASPm"
+uri = "file://artifacts/topup-store/public/thumbnails/valorant.png"
+type = "image"
+title = "valorant game art"
+
+[[generated]]
+id = "jeJemEKSpUeGupt-C84nL"
+uri = "file://artifacts/topup-store/public/thumbnails/honor-of-kings.png"
+type = "image"
+title = "honor of kings game art"
+
+[[generated]]
+id = "VsXHtEoqJYvT4_JZoF9AJ"
+uri = "file://artifacts/topup-store/public/thumbnails/dana.png"
+type = "image"
+title = "dana ewallet banner"
+
+[[generated]]
+id = "kwxB7-46JJSJr_9Q8_Q4Y"
+uri = "file://artifacts/topup-store/public/thumbnails/gopay.png"
+type = "image"
+title = "gopay ewallet banner"
+
+[[generated]]
+id = "0nom0Dfo-8BdE61vZAbDE"
+uri = "file://artifacts/topup-store/public/thumbnails/shopeepay.png"
+type = "image"
+title = "shopeepay ewallet banner"
+
+[[generated]]
+id = "OaTItlYuIrQBOM5pz-7Vn"
+uri = "file://artifacts/topup-store/public/thumbnails/ovo.png"
+type = "image"
+title = "ovo ewallet banner"

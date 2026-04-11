@@ -15,8 +15,10 @@ router.get("/categories", async (req, res) => {
     pubg: "🎯",
     genshin: "✨",
     valorant: "🎮",
+    honor_of_kings: "👑",
     pulsa: "📱",
     token_listrik: "⚡",
+    ewallet: "💳",
     voucher: "🎟️",
   };
 

@@ -123,22 +123,24 @@ export default function Home() {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
                 >
-                  <Card className="group h-full border-[3px] border-black bg-white rounded-none brutal-shadow hover-brutal transition-all cursor-pointer overflow-visible">
-                    <CardContent className="p-0 flex flex-col h-full">
-                      <div className="aspect-[4/5] relative overflow-hidden border-b-[3px] border-black bg-muted">
+                  <Card className="group border-[3px] border-black bg-black rounded-none brutal-shadow hover-brutal transition-all cursor-pointer overflow-hidden">
+                    <CardContent className="p-0">
+                      <div className="aspect-[3/4] relative overflow-hidden bg-gray-800">
                         <img 
                           src={product.imageUrl || `https://ui-avatars.com/api/?name=${product.name}&background=random&size=400`} 
                           alt={product.name}
-                          className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
-                        {product.isNew && (
-                          <div className="absolute top-2 left-2 z-20 bg-accent text-white border-[2px] border-black font-black px-2 py-0.5 text-xs shadow-[2px_2px_0px_0px_#000]">NEW</div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+                        {product.isPopular && (
+                          <div className="absolute top-2 right-2 z-20 bg-primary text-black border-[2px] border-black font-black px-2 py-0.5 text-xs shadow-[2px_2px_0px_0px_#000]">HOT</div>
                         )}
-                      </div>
-                      <div className="p-4 bg-white flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="text-xs font-black mb-1 uppercase tracking-wider bg-primary inline-block px-1 border border-black">{product.publisher}</div>
-                          <h3 className="font-black text-lg leading-tight uppercase line-clamp-2">{product.name}</h3>
+                        {product.isNew && (
+                          <div className="absolute top-2 left-2 z-20 bg-blue-500 text-white border-[2px] border-black font-black px-2 py-0.5 text-xs shadow-[2px_2px_0px_0px_#000]">NEW</div>
+                        )}
+                        <div className="absolute bottom-0 left-0 right-0 p-3 z-10">
+                          <div className="text-[10px] font-black uppercase tracking-wider bg-primary text-black inline-block px-1.5 py-0.5 border border-black mb-1">{product.publisher}</div>
+                          <h3 className="font-black text-sm leading-tight uppercase text-white line-clamp-2 drop-shadow-[1px_1px_0px_#000]">{product.name}</h3>
                         </div>
                       </div>
                     </CardContent>
