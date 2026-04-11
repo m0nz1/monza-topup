@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Gamepad2, Info, ShoppingCart, ShieldCheck, Zap } from "lucide-react";
+import { Gamepad2, Info, ShoppingCart, Zap } from "lucide-react";
 import { useGetProduct, getGetProductQueryKey } from "@workspace/api-client-react";
 import { useCheckout } from "../lib/checkout-store";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { toast } from "@/hooks/use-toast";
 import { Denomination } from "@workspace/api-client-react/src/generated/api.schemas";
 
@@ -35,11 +33,11 @@ export default function ProductDetail() {
   const handleCheckout = () => {
     if (!product) return;
     if (!selectedDenom) {
-      toast({ title: "Please select a denomination", variant: "destructive" });
+      toast({ title: "SELECT A DENOMINATION", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black uppercase" });
       return;
     }
     if (!targetId) {
-      toast({ title: "Please enter your Game ID", variant: "destructive" });
+      toast({ title: "ENTER YOUR GAME ID", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black uppercase" });
       return;
     }
 
@@ -56,12 +54,12 @@ export default function ProductDetail() {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
-          <Skeleton className="w-full aspect-square rounded-3xl" />
-          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="w-full aspect-[4/3] border-[3px] border-black rounded-none brutal-shadow" />
+          <Skeleton className="h-48 border-[3px] border-black rounded-none brutal-shadow" />
         </div>
         <div className="lg:col-span-2 space-y-6">
-          <Skeleton className="h-64 rounded-2xl" />
-          <Skeleton className="h-96 rounded-2xl" />
+          <Skeleton className="h-64 border-[3px] border-black rounded-none brutal-shadow" />
+          <Skeleton className="h-96 border-[3px] border-black rounded-none brutal-shadow" />
         </div>
       </div>
     );
@@ -69,9 +67,9 @@ export default function ProductDetail() {
 
   if (!product) {
     return (
-      <div className="text-center py-24">
-        <h2 className="text-2xl font-bold mb-2">Product not found</h2>
-        <Button onClick={() => setLocation("/products")}>Back to Catalog</Button>
+      <div className="text-center py-24 bg-white border-[3px] border-black brutal-shadow-lg">
+        <h2 className="text-4xl font-black mb-6 uppercase">PRODUCT NOT FOUND</h2>
+        <Button onClick={() => setLocation("/products")} className="border-[3px] border-black rounded-none bg-primary text-black font-black uppercase brutal-shadow hover-brutal">BACK TO CATALOG</Button>
       </div>
     );
   }
@@ -85,37 +83,31 @@ export default function ProductDetail() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <Card className="border-white/10 bg-card/50 backdrop-blur-md overflow-hidden">
-            <div className="aspect-[4/3] relative bg-muted p-6 flex items-center justify-center">
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent z-10" />
+          <Card className="border-[3px] border-black bg-white rounded-none brutal-shadow-lg overflow-hidden">
+            <div className="aspect-[4/3] relative bg-primary p-6 flex items-center justify-center border-b-[3px] border-black">
               <img 
                 src={product.imageUrl || `https://ui-avatars.com/api/?name=${product.name}&background=random&size=400`} 
                 alt={product.name}
-                className="w-full h-full object-cover absolute inset-0 opacity-40 blur-xl"
-              />
-              <img 
-                src={product.imageUrl || `https://ui-avatars.com/api/?name=${product.name}&background=random&size=400`} 
-                alt={product.name}
-                className="w-3/4 max-w-[200px] h-auto object-cover rounded-2xl shadow-2xl relative z-20 transform -rotate-2"
+                className="w-[80%] max-w-[200px] h-auto object-cover border-[3px] border-black brutal-shadow-sm relative z-20 grayscale hover:grayscale-0 transition-all duration-300 transform -rotate-3 hover:rotate-0 bg-white"
               />
             </div>
             <CardContent className="p-6 relative z-20">
-              <div className="text-primary font-bold text-sm uppercase tracking-wider mb-1">
+              <div className="bg-black text-primary font-black text-sm uppercase tracking-wider px-2 py-1 inline-block mb-3 border-[2px] border-black shadow-[2px_2px_0px_#FFE135]">
                 {product.publisher}
               </div>
-              <h1 className="text-3xl font-black mb-4 leading-tight">{product.name}</h1>
+              <h1 className="text-3xl font-black mb-4 leading-tight uppercase">{product.name}</h1>
               
               <div className="flex flex-wrap gap-2 mb-6">
-                <Badge variant="secondary" className="bg-white/5 border-white/10"><Gamepad2 className="w-3 h-3 mr-1" /> {product.category}</Badge>
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20"><Zap className="w-3 h-3 mr-1" /> Instant</Badge>
+                <div className="bg-[#fafaf8] border-[2px] border-black font-bold uppercase text-xs px-2 py-1 shadow-[2px_2px_0px_#000] flex items-center"><Gamepad2 className="w-4 h-4 mr-1" /> {product.category}</div>
+                <div className="bg-primary border-[2px] border-black font-bold uppercase text-xs px-2 py-1 shadow-[2px_2px_0px_#000] flex items-center"><Zap className="w-4 h-4 mr-1" /> INSTANT</div>
               </div>
 
-              <div className="space-y-4 text-sm text-white/70">
-                <p>{product.description}</p>
-                <div className="bg-white/5 rounded-xl p-4 border border-white/10 flex gap-3 text-white/80">
-                  <Info className="w-5 h-5 text-primary shrink-0" />
-                  <p className="text-xs leading-relaxed">
-                    Make sure your Game ID is correct. Purchases with wrong IDs are non-refundable.
+              <div className="space-y-4 font-bold text-sm">
+                <p className="leading-relaxed border-l-[4px] border-primary pl-4">{product.description}</p>
+                <div className="bg-accent text-white p-4 border-[3px] border-black flex gap-3 brutal-shadow-sm">
+                  <Info className="w-6 h-6 shrink-0" />
+                  <p className="text-sm font-bold uppercase tracking-tight">
+                    MAKE SURE YOUR GAME ID IS CORRECT. PURCHASES WITH WRONG IDS ARE NON-REFUNDABLE.
                   </p>
                 </div>
               </div>
@@ -125,42 +117,42 @@ export default function ProductDetail() {
       </div>
 
       {/* Right Column: Order Form */}
-      <div className="lg:col-span-2 space-y-6">
+      <div className="lg:col-span-2 space-y-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.1 }}
         >
-          <Card className="border-white/10 bg-card/50 backdrop-blur-md">
-            <CardHeader className="pb-4">
-              <div className="flex items-center gap-3">
-                <div className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center font-bold">1</div>
+          <Card className="border-[3px] border-black bg-white rounded-none brutal-shadow-lg">
+            <CardHeader className="pb-4 border-b-[3px] border-black bg-primary">
+              <div className="flex items-center gap-4">
+                <div className="bg-black text-primary w-10 h-10 flex items-center justify-center font-black text-xl border-[2px] border-black shadow-[2px_2px_0px_#fff]">1</div>
                 <div>
-                  <CardTitle className="text-xl">Enter Account Info</CardTitle>
-                  <CardDescription className="text-white/60">Find your ID in your game profile</CardDescription>
+                  <CardTitle className="text-2xl font-black uppercase">ENTER ACCOUNT INFO</CardTitle>
+                  <CardDescription className="text-black font-bold uppercase">FIND YOUR ID IN YOUR GAME PROFILE</CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="targetId" className="text-white/80">User ID / Game ID <span className="text-destructive">*</span></Label>
+            <CardContent className="p-6 md:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                  <Label htmlFor="targetId" className="font-black uppercase text-base">USER ID / GAME ID <span className="text-destructive text-xl leading-none">*</span></Label>
                   <Input 
                     id="targetId" 
                     placeholder="e.g. 12345678" 
                     value={targetId}
                     onChange={(e) => setTargetId(e.target.value)}
-                    className="bg-background/50 border-white/10 focus:border-primary transition-colors h-12"
+                    className="bg-[#fafaf8] border-[3px] border-black rounded-none brutal-shadow-sm focus:ring-0 focus:shadow-[1px_1px_0px_#000] focus:translate-x-[1px] focus:translate-y-[1px] transition-all h-14 font-black text-lg"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="targetServer" className="text-white/80">Zone / Server ID <span className="text-white/40 text-xs font-normal">(if applicable)</span></Label>
+                <div className="space-y-3">
+                  <Label htmlFor="targetServer" className="font-black uppercase text-base">ZONE / SERVER ID <span className="text-gray-500 text-xs font-bold">(IF APPLICABLE)</span></Label>
                   <Input 
                     id="targetServer" 
                     placeholder="e.g. 1234" 
                     value={targetServer}
                     onChange={(e) => setTargetServer(e.target.value)}
-                    className="bg-background/50 border-white/10 focus:border-primary transition-colors h-12"
+                    className="bg-[#fafaf8] border-[3px] border-black rounded-none brutal-shadow-sm focus:ring-0 focus:shadow-[1px_1px_0px_#000] focus:translate-x-[1px] focus:translate-y-[1px] transition-all h-14 font-black text-lg"
                   />
                 </div>
               </div>
@@ -173,44 +165,46 @@ export default function ProductDetail() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
         >
-          <Card className="border-white/10 bg-card/50 backdrop-blur-md">
-            <CardHeader className="pb-4">
-              <div className="flex items-center gap-3">
-                <div className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center font-bold">2</div>
+          <Card className="border-[3px] border-black bg-white rounded-none brutal-shadow-lg overflow-visible">
+            <CardHeader className="pb-4 border-b-[3px] border-black bg-primary">
+              <div className="flex items-center gap-4">
+                <div className="bg-black text-primary w-10 h-10 flex items-center justify-center font-black text-xl border-[2px] border-black shadow-[2px_2px_0px_#fff]">2</div>
                 <div>
-                  <CardTitle className="text-xl">Select Topup Amount</CardTitle>
-                  <CardDescription className="text-white/60">Choose how much you want to buy</CardDescription>
+                  <CardTitle className="text-2xl font-black uppercase">SELECT TOPUP AMOUNT</CardTitle>
+                  <CardDescription className="text-black font-bold uppercase">CHOOSE HOW MUCH YOU WANT TO BUY</CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            <CardContent className="p-6 md:p-8">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                 {product.denominations.map((denom) => {
                   const isSelected = selectedDenom?.id === denom.id;
                   return (
                     <button
                       key={denom.id}
                       onClick={() => setSelectedDenom(denom)}
-                      className={`relative p-4 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between min-h-[100px] overflow-hidden
+                      className={`relative p-4 md:p-5 border-[3px] text-left transition-all duration-100 flex flex-col justify-between min-h-[120px] rounded-none group
                         ${isSelected 
-                          ? 'border-primary bg-primary/10 shadow-[0_0_20px_-5px_hsl(var(--primary))] scale-[1.02]' 
-                          : 'border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/30'
+                          ? 'border-black bg-primary shadow-[2px_2px_0px_#000] translate-x-[2px] translate-y-[2px]' 
+                          : 'border-black bg-[#fafaf8] shadow-[4px_4px_0px_#000] hover:bg-white hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#000]'
                         }`}
                     >
                       {isSelected && (
-                        <div className="absolute -top-6 -right-6 w-12 h-12 bg-primary rotate-45" />
+                        <div className="absolute -top-3 -right-3 w-8 h-8 bg-black border-[2px] border-black flex items-center justify-center shadow-[2px_2px_0px_#fff] rotate-12">
+                          <Check className="text-primary w-5 h-5" strokeWidth={4} />
+                        </div>
                       )}
                       <div>
-                        <div className="font-bold text-lg leading-tight mb-1">
+                        <div className="font-black text-lg md:text-xl leading-tight mb-2 uppercase">
                           {denom.label}
                         </div>
                         {denom.bonus && (
-                          <div className="text-xs text-emerald-400 font-medium mb-2 inline-flex items-center bg-emerald-400/10 px-2 py-0.5 rounded text-emerald-400 border border-emerald-400/20">
-                            +{denom.bonus}
+                          <div className="text-xs font-black uppercase inline-flex items-center bg-emerald-400 px-2 py-1 text-black border-[2px] border-black shadow-[2px_2px_0px_#000] mb-2 -rotate-2">
+                            +{denom.bonus} BONUS
                           </div>
                         )}
                       </div>
-                      <div className={`text-sm font-semibold mt-auto ${isSelected ? 'text-primary' : 'text-white/60'}`}>
+                      <div className={`text-base font-black mt-auto ${isSelected ? 'text-black' : 'text-gray-600 group-hover:text-black'}`}>
                         {formatRupiah(denom.price)}
                       </div>
                     </button>
@@ -228,30 +222,50 @@ export default function ProductDetail() {
           transition={{ duration: 0.5, delay: 0.4 }}
           className="sticky bottom-4 z-40 mt-8"
         >
-          <div className="bg-card/90 backdrop-blur-xl border border-white/10 p-4 md:p-6 rounded-[2rem] shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="bg-white border-[4px] border-black p-4 md:p-6 shadow-[8px_8px_0px_0px_#000] flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4 w-full md:w-auto">
-              <div className="hidden md:flex bg-primary/20 w-12 h-12 rounded-full items-center justify-center">
-                <ShoppingCart className="w-6 h-6 text-primary" />
+              <div className="hidden md:flex bg-primary w-14 h-14 items-center justify-center border-[3px] border-black brutal-shadow-sm">
+                <ShoppingCart className="w-8 h-8 text-black" strokeWidth={3} />
               </div>
               <div className="flex-1">
-                <div className="text-sm text-white/60 font-medium">Total Payment</div>
-                <div className="text-2xl font-black text-white">
-                  {selectedDenom ? formatRupiah(selectedDenom.price) : "-"}
+                <div className="text-sm font-black uppercase bg-black text-white inline-block px-2 mb-1">TOTAL PAYMENT</div>
+                <div className="text-3xl md:text-4xl font-black text-black">
+                  {selectedDenom ? formatRupiah(selectedDenom.price) : "IDR 0"}
                 </div>
               </div>
             </div>
             
             <Button 
               size="lg" 
-              className="w-full md:w-auto h-14 px-8 rounded-2xl text-lg font-bold shadow-[0_0_30px_-5px_hsl(var(--primary))] hover:shadow-[0_0_50px_-5px_hsl(var(--primary))] transition-all"
+              className="w-full md:w-auto h-16 px-10 rounded-none border-[3px] border-black bg-primary text-black hover:bg-primary/90 text-xl font-black uppercase brutal-shadow hover-brutal transition-all"
               onClick={handleCheckout}
               disabled={!selectedDenom || !targetId}
             >
-              Buy Now <Zap className="ml-2 w-5 h-5" />
+              BUY NOW <Zap className="ml-2 w-6 h-6" strokeWidth={3} />
             </Button>
           </div>
         </motion.div>
       </div>
     </div>
   );
+}
+
+// Temporary icon component for the selected state
+function Check(props: any) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  )
 }

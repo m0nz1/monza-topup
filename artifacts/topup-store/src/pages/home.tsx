@@ -16,49 +16,48 @@ export default function Home() {
 
   return (
     <div className="flex flex-col gap-16 pb-16">
-      <section className="relative pt-12 pb-24 md:pt-24 md:pb-32 overflow-hidden">
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <section className="relative pt-8 pb-16 md:pt-16 md:pb-24 border-[3px] border-black bg-primary brutal-shadow-lg overflow-hidden">
+        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(black_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center px-8 md:px-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="flex flex-col gap-6"
           >
-            <Badge variant="outline" className="w-fit border-primary/50 text-primary bg-primary/10">
-              <Zap className="h-3.5 w-3.5 mr-1" /> Fastest TopUp in Indonesia
-            </Badge>
-            <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.1]">
-              Level Up Your <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
-                Gaming Experience
-              </span>
+            <div className="inline-flex items-center gap-1.5 w-fit border-[3px] border-black bg-white px-3 py-1 font-black text-sm uppercase brutal-shadow">
+              <Zap className="h-4 w-4" fill="currentColor" /> FASTEST TOPUP IN INDONESIA
+            </div>
+            <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.0] uppercase">
+              LEVEL UP YOUR <br />
+              <span className="bg-white px-2 border-[3px] border-black inline-block mt-2 brutal-shadow">GAMING</span>
             </h1>
-            <p className="text-lg text-white/70 max-w-lg leading-relaxed">
-              Instant delivery, secure payments, and the best prices for your favorite games and digital vouchers.
+            <p className="text-xl font-bold max-w-lg leading-relaxed bg-white/80 p-2 border-[3px] border-black brutal-shadow-sm">
+              Instant delivery, secure payments, and the best prices for your favorite games.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-4">
               <Link href="/products">
-                <Button size="lg" className="h-14 px-8 text-base font-bold rounded-full shadow-[0_0_40px_-10px_hsl(var(--primary))] hover:shadow-[0_0_60px_-10px_hsl(var(--primary))] transition-all">
-                  Browse Catalog
+                <Button size="lg" className="h-14 px-8 text-lg font-black uppercase rounded-none border-[3px] border-black bg-accent text-white hover:bg-accent/90 brutal-shadow hover-brutal transition-all">
+                  BROWSE CATALOG
                 </Button>
               </Link>
               <Link href="/cek-pesanan">
-                <Button size="lg" variant="outline" className="h-14 px-8 text-base font-bold rounded-full border-white/10 hover:bg-white/5">
-                  <Search className="mr-2 h-5 w-5" />
-                  Track Order
+                <Button size="lg" variant="outline" className="h-14 px-8 text-lg font-black uppercase rounded-none border-[3px] border-black bg-white hover:bg-white brutal-shadow hover-brutal transition-all">
+                  <Search className="mr-2 h-5 w-5" strokeWidth={3} />
+                  TRACK ORDER
                 </Button>
               </Link>
             </div>
             
             {stats && (
-              <div className="flex items-center gap-8 mt-8 pt-8 border-t border-white/10">
-                <div>
-                  <div className="text-3xl font-black text-white">{stats.totalTransactions.toLocaleString()}+</div>
-                  <div className="text-sm text-white/50 font-medium">Orders Completed</div>
+              <div className="flex items-center gap-8 mt-8 pt-8 border-t-[3px] border-black">
+                <div className="bg-white border-[3px] border-black p-3 brutal-shadow-sm">
+                  <div className="text-3xl font-black">{stats.totalTransactions.toLocaleString()}+</div>
+                  <div className="text-sm font-black uppercase">ORDERS COMPLETED</div>
                 </div>
-                <div>
-                  <div className="text-3xl font-black text-white">99.9%</div>
-                  <div className="text-sm text-white/50 font-medium">Success Rate</div>
+                <div className="bg-white border-[3px] border-black p-3 brutal-shadow-sm">
+                  <div className="text-3xl font-black">99.9%</div>
+                  <div className="text-sm font-black uppercase">SUCCESS RATE</div>
                 </div>
               </div>
             )}
@@ -68,29 +67,24 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="relative"
+            className="relative hidden lg:block"
           >
-            <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-accent/20 rounded-[40px] blur-3xl" />
-            <div className="relative bg-card/50 backdrop-blur-xl border border-white/10 rounded-[32px] p-8 shadow-2xl">
+            <div className="relative bg-white border-[3px] border-black p-6 brutal-shadow-lg">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-4">
-                  <div className="h-40 rounded-2xl bg-gradient-to-br from-primary/80 to-primary/40 p-4 flex flex-col justify-end relative overflow-hidden group">
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />
-                    <span className="relative z-10 font-bold text-white text-lg">Mobile Legends</span>
+                  <div className="h-40 bg-accent border-[3px] border-black p-4 flex flex-col justify-end relative overflow-hidden brutal-shadow hover-brutal transition-all">
+                    <span className="relative z-10 font-black text-white text-xl uppercase tracking-tighter" style={{WebkitTextStroke: "1px black"}}>MOBILE LEGENDS</span>
                   </div>
-                  <div className="h-32 rounded-2xl bg-gradient-to-br from-accent/80 to-accent/40 p-4 flex flex-col justify-end relative overflow-hidden group">
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />
-                    <span className="relative z-10 font-bold text-white text-lg">Valorant</span>
+                  <div className="h-32 bg-destructive border-[3px] border-black p-4 flex flex-col justify-end relative overflow-hidden brutal-shadow hover-brutal transition-all">
+                    <span className="relative z-10 font-black text-white text-xl uppercase tracking-tighter" style={{WebkitTextStroke: "1px black"}}>VALORANT</span>
                   </div>
                 </div>
                 <div className="space-y-4 pt-8">
-                  <div className="h-32 rounded-2xl bg-gradient-to-br from-blue-500/80 to-blue-500/40 p-4 flex flex-col justify-end relative overflow-hidden group">
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />
-                    <span className="relative z-10 font-bold text-white text-lg">PUBG Mobile</span>
+                  <div className="h-32 bg-blue-500 border-[3px] border-black p-4 flex flex-col justify-end relative overflow-hidden brutal-shadow hover-brutal transition-all">
+                    <span className="relative z-10 font-black text-white text-xl uppercase tracking-tighter" style={{WebkitTextStroke: "1px black"}}>PUBG MOBILE</span>
                   </div>
-                  <div className="h-40 rounded-2xl bg-gradient-to-br from-emerald-500/80 to-emerald-500/40 p-4 flex flex-col justify-end relative overflow-hidden group">
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />
-                    <span className="relative z-10 font-bold text-white text-lg">Genshin</span>
+                  <div className="h-40 bg-emerald-500 border-[3px] border-black p-4 flex flex-col justify-end relative overflow-hidden brutal-shadow hover-brutal transition-all">
+                    <span className="relative z-10 font-black text-white text-xl uppercase tracking-tighter" style={{WebkitTextStroke: "1px black"}}>GENSHIN</span>
                   </div>
                 </div>
               </div>
@@ -99,17 +93,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="space-y-8">
-        <div className="flex items-center justify-between">
+      <section className="space-y-8 mt-8">
+        <div className="flex items-center justify-between border-b-[3px] border-black pb-4">
           <div className="space-y-1">
-            <h2 className="text-3xl font-bold flex items-center gap-2">
-              <TrendingUp className="h-8 w-8 text-primary" /> Popular Right Now
+            <h2 className="text-4xl font-black uppercase flex items-center gap-3">
+              <div className="bg-primary p-2 border-[3px] border-black brutal-shadow-sm"><TrendingUp className="h-8 w-8" strokeWidth={3} /></div> POPULAR RIGHT NOW
             </h2>
-            <p className="text-white/60">Top choices from our community</p>
           </div>
           <Link href="/products">
-            <Button variant="ghost" className="hidden sm:flex text-primary hover:text-primary/80 hover:bg-primary/10">
-              View All Products
+            <Button variant="outline" className="hidden sm:flex font-black uppercase border-[3px] border-black rounded-none brutal-shadow hover-brutal transition-all">
+              VIEW ALL
             </Button>
           </Link>
         </div>
@@ -117,7 +110,7 @@ export default function Home() {
         {loadingProducts ? (
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
             {[...Array(5)].map((_, i) => (
-              <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />
+              <Skeleton key={i} className="aspect-[3/4] border-[3px] border-black rounded-none brutal-shadow" />
             ))}
           </div>
         ) : (
@@ -130,22 +123,23 @@ export default function Home() {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
                 >
-                  <Card className="group h-full border-white/10 bg-card/50 hover:bg-card hover:border-primary/50 transition-all duration-300 overflow-hidden cursor-pointer">
-                    <CardContent className="p-0">
-                      <div className="aspect-[4/5] relative overflow-hidden bg-muted">
-                        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent z-10" />
+                  <Card className="group h-full border-[3px] border-black bg-white rounded-none brutal-shadow hover-brutal transition-all cursor-pointer overflow-visible">
+                    <CardContent className="p-0 flex flex-col h-full">
+                      <div className="aspect-[4/5] relative overflow-hidden border-b-[3px] border-black bg-muted">
                         <img 
                           src={product.imageUrl || `https://ui-avatars.com/api/?name=${product.name}&background=random&size=400`} 
                           alt={product.name}
-                          className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                          className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
                         />
                         {product.isNew && (
-                          <Badge className="absolute top-3 left-3 z-20 bg-accent text-white">NEW</Badge>
+                          <div className="absolute top-2 left-2 z-20 bg-accent text-white border-[2px] border-black font-black px-2 py-0.5 text-xs shadow-[2px_2px_0px_0px_#000]">NEW</div>
                         )}
                       </div>
-                      <div className="p-5 relative z-20 -mt-12">
-                        <div className="text-xs text-primary font-semibold mb-1 uppercase tracking-wider">{product.publisher}</div>
-                        <h3 className="font-bold text-lg leading-tight group-hover:text-primary transition-colors line-clamp-1">{product.name}</h3>
+                      <div className="p-4 bg-white flex-1 flex flex-col justify-between">
+                        <div>
+                          <div className="text-xs font-black mb-1 uppercase tracking-wider bg-primary inline-block px-1 border border-black">{product.publisher}</div>
+                          <h3 className="font-black text-lg leading-tight uppercase line-clamp-2">{product.name}</h3>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -156,16 +150,17 @@ export default function Home() {
         )}
       </section>
 
-      <section className="space-y-8">
-        <h2 className="text-2xl font-bold">Categories</h2>
+      <section className="space-y-8 mt-8 border-[3px] border-black bg-white p-6 md:p-8 brutal-shadow-lg relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-primary border-l-[3px] border-b-[3px] border-black translate-x-16 -translate-y-16 rotate-45"></div>
+        <h2 className="text-3xl font-black uppercase inline-block border-b-[3px] border-black pb-1 mb-4 relative z-10">CATEGORIES</h2>
         {loadingCategories ? (
           <div className="flex gap-4 overflow-x-auto pb-4">
             {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-16 w-40 rounded-xl shrink-0" />
+              <Skeleton key={i} className="h-16 w-40 border-[3px] border-black rounded-none shrink-0 brutal-shadow" />
             ))}
           </div>
         ) : (
-          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide relative z-10">
             {categories?.map((cat, i) => (
               <Link key={cat.id} href={`/products?category=${cat.slug}`}>
                 <motion.div
@@ -173,13 +168,13 @@ export default function Home() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="shrink-0 group"
+                  className="shrink-0"
                 >
-                  <div className="px-6 py-4 rounded-xl border border-white/10 bg-card/50 hover:bg-primary/10 hover:border-primary/30 transition-all flex items-center gap-3">
-                    <span className="text-2xl">{cat.icon}</span>
+                  <div className="px-6 py-4 rounded-none border-[3px] border-black bg-[#fafaf8] brutal-shadow hover-brutal transition-all flex items-center gap-3 cursor-pointer">
+                    <span className="text-2xl drop-shadow-[1px_1px_0px_#000]">{cat.icon}</span>
                     <div>
-                      <div className="font-bold text-white group-hover:text-primary transition-colors">{cat.name}</div>
-                      <div className="text-xs text-white/50">{cat.productCount} Products</div>
+                      <div className="font-black uppercase">{cat.name}</div>
+                      <div className="text-xs font-bold bg-primary border-black border px-1 inline-block mt-1">{cat.productCount} PRODUCTS</div>
                     </div>
                   </div>
                 </motion.div>
@@ -190,31 +185,31 @@ export default function Home() {
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-        <Card className="bg-card/50 border-white/10 p-6 flex items-start gap-4">
-          <div className="bg-primary/20 p-3 rounded-xl text-primary">
-            <Zap className="h-6 w-6" />
+        <Card className="bg-primary rounded-none border-[3px] border-black p-6 flex flex-col items-start gap-4 brutal-shadow hover-brutal transition-all">
+          <div className="bg-white border-[3px] border-black p-3 brutal-shadow-sm">
+            <Zap className="h-8 w-8" strokeWidth={3} />
           </div>
           <div>
-            <h3 className="font-bold text-lg mb-1">Instant Delivery</h3>
-            <p className="text-sm text-white/60">Your items are delivered to your account instantly after payment.</p>
+            <h3 className="font-black text-xl uppercase mb-2 bg-white px-1 inline-block border-[2px] border-black">INSTANT DELIVERY</h3>
+            <p className="font-bold text-black text-sm">Your items are delivered to your account instantly after payment.</p>
           </div>
         </Card>
-        <Card className="bg-card/50 border-white/10 p-6 flex items-start gap-4">
-          <div className="bg-accent/20 p-3 rounded-xl text-accent">
-            <Shield className="h-6 w-6" />
+        <Card className="bg-accent rounded-none border-[3px] border-black p-6 flex flex-col items-start gap-4 brutal-shadow hover-brutal transition-all">
+          <div className="bg-white border-[3px] border-black p-3 brutal-shadow-sm text-black">
+            <Shield className="h-8 w-8" strokeWidth={3} />
           </div>
           <div>
-            <h3 className="font-bold text-lg mb-1">Secure Payment</h3>
-            <p className="text-sm text-white/60">Multiple safe payment options for your convenience.</p>
+            <h3 className="font-black text-xl uppercase mb-2 bg-white px-1 inline-block border-[2px] border-black text-black">SECURE PAYMENT</h3>
+            <p className="font-bold text-white text-sm">Multiple safe payment options for your convenience.</p>
           </div>
         </Card>
-        <Card className="bg-card/50 border-white/10 p-6 flex items-start gap-4">
-          <div className="bg-emerald-500/20 p-3 rounded-xl text-emerald-500">
-            <Clock className="h-6 w-6" />
+        <Card className="bg-emerald-400 rounded-none border-[3px] border-black p-6 flex flex-col items-start gap-4 brutal-shadow hover-brutal transition-all">
+          <div className="bg-white border-[3px] border-black p-3 brutal-shadow-sm text-black">
+            <Clock className="h-8 w-8" strokeWidth={3} />
           </div>
           <div>
-            <h3 className="font-bold text-lg mb-1">24/7 Support</h3>
-            <p className="text-sm text-white/60">Our customer service team is always ready to help you.</p>
+            <h3 className="font-black text-xl uppercase mb-2 bg-white px-1 inline-block border-[2px] border-black text-black">24/7 SUPPORT</h3>
+            <p className="font-bold text-black text-sm">Our customer service team is always ready to help you.</p>
           </div>
         </Card>
       </section>

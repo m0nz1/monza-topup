@@ -7,8 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Products() {
   const searchString = useSearch();
@@ -32,61 +30,71 @@ export default function Products() {
 
   return (
     <div className="flex flex-col gap-8 pb-16">
-      <div className="space-y-4">
-        <h1 className="text-4xl md:text-5xl font-black tracking-tight">Game Catalog</h1>
-        <p className="text-white/60 text-lg">Find your favorite games and top up instantly.</p>
+      <div className="space-y-4 border-b-[4px] border-black pb-6 bg-primary p-6 border-[3px] brutal-shadow-lg">
+        <h1 className="text-5xl md:text-6xl font-black tracking-tight uppercase">GAME CATALOG</h1>
+        <p className="font-bold text-xl bg-white px-2 py-1 inline-block border-[2px] border-black brutal-shadow-sm">FIND YOUR GAMES AND TOP UP INSTANTLY.</p>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+      <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-6 w-6 text-black" strokeWidth={3} />
           <Input 
-            placeholder="Search games..." 
-            className="pl-10 h-12 bg-card/50 border-white/10 rounded-xl"
+            placeholder="SEARCH GAMES..." 
+            className="pl-14 h-14 bg-white border-[3px] border-black rounded-none font-black uppercase brutal-shadow text-lg focus:ring-0 focus:outline-none"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
         {categories && (
-          <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full md:w-auto overflow-x-auto pb-2 scrollbar-hide">
-            <TabsList className="bg-card/50 border border-white/10 p-1 h-auto rounded-xl inline-flex min-w-max">
-              <TabsTrigger value="all" className="rounded-lg py-2 px-4 data-[state=active]:bg-primary data-[state=active]:text-white">
-                All Games
-              </TabsTrigger>
+          <div className="w-full md:w-auto overflow-x-auto pb-2 scrollbar-hide">
+            <div className="flex gap-2 min-w-max">
+              <button
+                onClick={() => setActiveCategory("all")}
+                className={`py-3 px-5 font-black uppercase text-sm border-[3px] border-black transition-all ${
+                  activeCategory === "all"
+                    ? "bg-primary brutal-shadow translate-x-[-2px] translate-y-[-2px]"
+                    : "bg-white hover:bg-primary brutal-shadow hover-brutal"
+                }`}
+              >
+                ALL GAMES
+              </button>
               {categories.map(cat => (
-                <TabsTrigger 
-                  key={cat.id} 
-                  value={cat.slug}
-                  className="rounded-lg py-2 px-4 data-[state=active]:bg-primary data-[state=active]:text-white whitespace-nowrap"
+                <button
+                  key={cat.id}
+                  onClick={() => setActiveCategory(cat.slug)}
+                  className={`py-3 px-5 font-black uppercase text-sm border-[3px] border-black transition-all flex items-center gap-2 ${
+                    activeCategory === cat.slug
+                      ? "bg-primary brutal-shadow translate-x-[-2px] translate-y-[-2px]"
+                      : "bg-white hover:bg-primary brutal-shadow hover-brutal"
+                  }`}
                 >
-                  <span className="mr-2 opacity-70">{cat.icon}</span> {cat.name}
-                </TabsTrigger>
+                  <span className="drop-shadow-[1px_1px_0px_#000]">{cat.icon}</span> {cat.name}
+                </button>
               ))}
-            </TabsList>
-          </Tabs>
+            </div>
+          </div>
         )}
       </div>
 
       {loadingProducts ? (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6">
           {[...Array(12)].map((_, i) => (
-            <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />
+            <Skeleton key={i} className="aspect-[3/4] border-[3px] border-black rounded-none brutal-shadow" />
           ))}
         </div>
       ) : filteredProducts?.length === 0 ? (
-        <div className="text-center py-24 bg-card/30 border border-white/5 rounded-3xl">
-          <div className="bg-white/5 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Search className="h-10 w-10 text-white/40" />
+        <div className="text-center py-24 bg-white border-[3px] border-black brutal-shadow-lg">
+          <div className="bg-primary border-[3px] border-black w-24 h-24 flex items-center justify-center mx-auto mb-6 brutal-shadow-sm">
+            <Search className="h-12 w-12 text-black" strokeWidth={3} />
           </div>
-          <h3 className="text-2xl font-bold mb-2">No products found</h3>
-          <p className="text-white/60">Try adjusting your search or category filter.</p>
+          <h3 className="text-3xl font-black uppercase mb-2 bg-white inline-block">NO PRODUCTS FOUND</h3>
+          <p className="font-bold text-lg mb-8">Try adjusting your search or category filter.</p>
           <Button 
-            variant="outline" 
-            className="mt-6 border-white/10"
+            className="border-[3px] border-black bg-white text-black hover:bg-primary font-black uppercase rounded-none brutal-shadow hover-brutal transition-all h-14 px-8 text-lg"
             onClick={() => { setSearch(""); setActiveCategory("all"); }}
           >
-            Clear Filters
+            CLEAR FILTERS
           </Button>
         </div>
       ) : (
@@ -98,22 +106,23 @@ export default function Products() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.5) }}
               >
-                <Card className="group h-full border-white/10 bg-card/50 hover:bg-card hover:border-primary/50 transition-all duration-300 overflow-hidden cursor-pointer">
-                  <CardContent className="p-0">
-                    <div className="aspect-[4/5] relative overflow-hidden bg-muted">
-                      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent z-10" />
+                <Card className="group h-full border-[3px] border-black bg-white rounded-none brutal-shadow hover-brutal transition-all cursor-pointer overflow-visible">
+                  <CardContent className="p-0 flex flex-col h-full">
+                    <div className="aspect-[4/5] relative overflow-hidden border-b-[3px] border-black bg-muted">
                       <img 
                         src={product.imageUrl || `https://ui-avatars.com/api/?name=${product.name}&background=random&size=400`} 
                         alt={product.name}
-                        className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                        className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
                       />
                       {product.isPopular && (
-                        <Badge className="absolute top-3 right-3 z-20 bg-primary text-white border-none shadow-lg">HOT</Badge>
+                        <div className="absolute top-2 right-2 z-20 bg-primary text-black border-[2px] border-black font-black px-2 py-0.5 text-xs shadow-[2px_2px_0px_0px_#000]">HOT</div>
                       )}
                     </div>
-                    <div className="p-4 relative z-20 -mt-8">
-                      <div className="text-[10px] text-primary font-bold mb-1 uppercase tracking-wider">{product.publisher}</div>
-                      <h3 className="font-bold text-base leading-tight group-hover:text-primary transition-colors line-clamp-2">{product.name}</h3>
+                    <div className="p-4 bg-white flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="text-xs font-black mb-1 uppercase tracking-wider bg-accent text-white inline-block px-1 border border-black">{product.publisher}</div>
+                        <h3 className="font-black text-base leading-tight uppercase line-clamp-2">{product.name}</h3>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
