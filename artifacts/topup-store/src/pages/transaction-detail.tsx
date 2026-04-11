@@ -18,7 +18,10 @@ export default function TransactionDetail() {
   const [copied, setCopied] = useState(false);
 
   const { data: t, isLoading } = useGetTransaction(id, { 
-    query: { enabled: !!id, queryKey: getGetTransactionQueryKey(id), refetchInterval: (data) => data?.status === 'pending' || data?.status === 'processing' ? 3000 : false } 
+  query: { 
+    enabled: !!id, 
+    queryKey: getGetTransactionQueryKey(id), 
+    refetchInterval: (query) => query.state.data?.status === 'pending' || query.state.data?.status === 'processing' ? 3000 : false }
   });
 
   const formatRupiah = (amount: number) => {
