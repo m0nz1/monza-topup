@@ -1,6 +1,10 @@
 import express, { type Express, type Request, type Response } from "express";
 import cors from "cors";
-import pinoHttp = require("pino-http"); // 🔥 pakai ini biar ga error
+
+// 🔥 ini jurus pamungkas biar ga error di Vercel
+const pinoHttp =
+  require("pino-http").default || require("pino-http");
+
 import router from "./routes";
 import { logger } from "./lib/logger";
 
@@ -12,7 +16,7 @@ app.use(
     serializers: {
       req(req: Request) {
         return {
-          id: (req as any).id, // pino inject id sendiri
+          id: (req as any).id,
           method: req.method,
           url: req.url?.split("?")[0],
         };
