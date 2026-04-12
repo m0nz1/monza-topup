@@ -1,39 +1,41 @@
 import { Router } from "express";
 import { db, productsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, inArray, notInArray } from "drizzle-orm";
 import { ListProductsQueryParams, GetProductParams } from "@workspace/api-zod";
 
 const router = Router();
+
+const gameSlugs = new Set(["mobile_legends", "free_fire", "pubg", "genshin", "valorant", "honor_of_kings"]);
+const removedSlugs = new Set(["token_listrik"]);
 
 router.get("/categories", async (req, res) => {
   const products = await db.select().from(productsTable);
   const categoryMap = new Map<string, { id: number; name: string; slug: string; icon: string; count: number }>();
 
   const categoryIcons: Record<string, string> = {
-    mobile_legends: "⚔️",
-    free_fire: "🔥",
-    pubg: "🎯",
-    genshin: "✨",
-    valorant: "🎮",
-    honor_of_kings: "👑",
+    game: "🎮",
     pulsa: "📱",
-    token_listrik: "⚡",
     ewallet: "💳",
     voucher: "🎟️",
   };
 
   let catId = 1;
   for (const p of products) {
-    if (!categoryMap.has(p.categorySlug)) {
-      categoryMap.set(p.categorySlug, {
+    if (removedSlugs.has(p.categorySlug)) continue;
+
+    const slug = gameSlugs.has(p.categorySlug) ? "game" : p.categorySlug;
+    const name = gameSlugs.has(p.categorySlug) ? "Game" : p.category;
+
+    if (!categoryMap.has(slug)) {
+      categoryMap.set(slug, {
         id: catId++,
-        name: p.category,
-        slug: p.categorySlug,
-        icon: categoryIcons[p.categorySlug] || "🎮",
+        name,
+        slug,
+        icon: categoryIcons[slug] || "🎮",
         count: 0,
       });
     }
-    const cat = categoryMap.get(p.categorySlug)!;
+    const cat = categoryMap.get(slug)!;
     cat.count++;
   }
 
@@ -52,10 +54,17 @@ router.get("/", async (req, res) => {
   const parsed = ListProductsQueryParams.safeParse(req.query);
   const category = parsed.success ? parsed.data.category : undefined;
 
-  let query = db.select().from(productsTable);
-  const rows = await (category
-    ? db.select().from(productsTable).where(eq(productsTable.categorySlug, category))
-    : db.select().from(productsTable));
+  const gameSlugsArr = Array.from(gameSlugs);
+  const removedSlugsArr = Array.from(removedSlugs);
+
+  let rows;
+  if (category === "game") {
+    rows = await db.select().from(productsTable).where(inArray(productsTable.categorySlug, gameSlugsArr));
+  } else if (category) {
+    rows = await db.select().from(productsTable).where(eq(productsTable.categorySlug, category));
+  } else {
+    rows = await db.select().from(productsTable).where(notInArray(productsTable.categorySlug, removedSlugsArr));
+  }
 
   res.json(rows);
 });
