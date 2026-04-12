@@ -84,11 +84,11 @@ export default function ProductDetail() {
           transition={{ duration: 0.4 }}
         >
           <Card className="border-[3px] border-black bg-white rounded-none brutal-shadow-lg overflow-hidden">
-            <div className="aspect-[4/3] relative bg-primary p-6 flex items-center justify-center border-b-[3px] border-black">
+            <div className="relative bg-primary p-8 border-b-[3px] border-black">
               <img 
                 src={product.imageUrl || `https://ui-avatars.com/api/?name=${product.name}&background=random&size=400`} 
                 alt={product.name}
-                className="w-[80%] max-w-[200px] h-auto object-cover border-[3px] border-black brutal-shadow-sm relative z-20 grayscale hover:grayscale-0 transition-all duration-300 transform -rotate-3 hover:rotate-0 bg-white"
+                className="w-full h-auto object-cover border-[3px] border-black brutal-shadow-sm relative z-20 grayscale hover:grayscale-0 transition-all duration-300"
               />
             </div>
             <CardContent className="p-6 relative z-20">
