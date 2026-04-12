@@ -1,4 +1,5 @@
 uploads = []
+outputs = []
 
 [[generated]]
 id = "u9Fis27QIEHKxHmBqGM6Q"
@@ -59,69 +60,3 @@ id = "OaTItlYuIrQBOM5pz-7Vn"
 uri = "file://artifacts/topup-store/public/thumbnails/ovo.png"
 type = "image"
 title = "ovo ewallet banner"
-
-[[outputs]]
-id = "9sA_sNHbdU8UqrGIZldCY"
-uri = "file://attached_assets/stock_images/pubg-mobile.jpg"
-type = "image"
-title = "PUBG Mobile military battle royale sniper"
-
-[[outputs]]
-id = "ovVyhqiBuw6pPC4o_2V9X"
-uri = "file://attached_assets/stock_images/free-fire.jpg"
-type = "image"
-title = "Free Fire battle royale gaming action"
-
-[[outputs]]
-id = "lOJ3WrHfBWdqwgAYwKDBH"
-uri = "file://attached_assets/stock_images/mobile-legends.jpg"
-type = "image"
-title = "Mobile Legends Bang Bang game heroes fantasy warrior"
-
-[[outputs]]
-id = "zpXbp1WAf1swIeL6PskO1"
-uri = "file://attached_assets/stock_images/valorant.jpg"
-type = "image"
-title = "Valorant tactical shooter esports gaming"
-
-[[outputs]]
-id = "igndbJATm4xSgqhFw6Beo"
-uri = "file://attached_assets/stock_images/genshin-impact.jpg"
-type = "image"
-title = "Genshin Impact anime fantasy RPG adventure"
-
-[[outputs]]
-id = "5QyanaAAcVJUfpDPdWZ25"
-uri = "file://attached_assets/stock_images/honor-of-kings.jpg"
-type = "image"
-title = "Honor of Kings fantasy warrior ancient Chinese game"
-
-[[outputs]]
-id = "EjGu40C2_J-AbUCKAGrrq"
-uri = "file://attached_assets/stock_images/shopeepay.jpg"
-type = "image"
-title = "ShopeePay orange e-commerce mobile payment shopping"
-
-[[outputs]]
-id = "NWIlfuAji70DoSMb6vabw"
-uri = "file://attached_assets/stock_images/ovo.jpg"
-type = "image"
-title = "OVO purple digital wallet payment cashback fintech"
-
-[[outputs]]
-id = "wMwMxw6NI6Jau-Uh3RLsz"
-uri = "file://attached_assets/stock_images/linkaja.jpg"
-type = "image"
-title = "LinkAja red national payment transfer Indonesia"
-
-[[outputs]]
-id = "annnlXUzNwoMzoZja-prh"
-uri = "file://attached_assets/stock_images/pulsa.jpg"
-type = "image"
-title = "SIM card mobile phone signal Indonesia telecommunications"
-
-[[outputs]]
-id = "U8ia6FfiwbgtpoXJ2nfVz"
-uri = "file://attached_assets/stock_images/token-listrik.jpg"
-type = "image"
-title = "electricity power token meter lightning bolt electric"
