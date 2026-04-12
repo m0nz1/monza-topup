@@ -13,6 +13,7 @@ import Checkout from "./pages/checkout";
 import Transactions from "./pages/transactions";
 import TransactionDetail from "./pages/transaction-detail";
 import OrderLookup from "./pages/order-lookup";
+import Admin from "./pages/admin";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +28,7 @@ function Router() {
         <Route path="/transactions" component={Transactions} />
         <Route path="/transactions/:id" component={TransactionDetail} />
         <Route path="/cek-pesanan" component={OrderLookup} />
+        <Route path="/admin" component={Admin} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
