@@ -57,7 +57,7 @@ export default function Products() {
                     : "bg-white hover:bg-primary brutal-shadow hover-brutal"
                 }`}
               >
-                ALL GAMES
+                ALL PRODUCT
               </button>
               {categories.map(cat => (
                 <button
