@@ -26,7 +26,7 @@ export default function Home() {
             className="flex flex-col gap-6"
           >
             <div className="inline-flex items-center gap-1.5 w-fit border-[3px] border-black bg-white px-3 py-1 font-black text-sm uppercase brutal-shadow">
-              <Zap className="h-4 w-4" fill="currentColor" /> FASTEST TOPUP IN INDONESIA
+              <Zap className="h-4 w-4" fill="currentColor" /> NO 1 FASTEST TOPUP IN INDONESIA
             </div>
             <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.0] uppercase">
               LEVEL UP YOUR <br />
