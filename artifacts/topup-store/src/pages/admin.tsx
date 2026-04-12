@@ -1,12 +1,61 @@
-import { useState, useEffect } from "react";
-import { Pencil, Trash2, Plus, X, Save, ChevronDown, ChevronUp, Lock, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Pencil, Trash2, Plus, X, Save, ChevronDown, ChevronUp, Lock, Eye, EyeOff, ShieldCheck, Upload, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
+import { useUpload } from "@workspace/object-storage-web";
 
 const ADMIN_PASSWORD = "admin123";
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
+
+function ImageUploader({ currentUrl, onUploaded }: { currentUrl: string; onUploaded: (url: string) => void }) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { uploadFile, isUploading, progress } = useUpload({
+    basePath: `${BASE}/api/storage`,
+    onSuccess: (res) => {
+      const fullUrl = `${BASE}/api/storage${res.objectPath}`;
+      onUploaded(fullUrl);
+      toast({ title: "✅ GAMBAR TERUPLOAD", className: "border-[3px] border-black rounded-none brutal-shadow font-black" });
+    },
+    onError: () => {
+      toast({ title: "❌ UPLOAD GAGAL", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black" });
+    },
+  });
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) await uploadFile(file);
+    e.target.value = "";
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-3">
+        <div className="w-20 h-20 border-[2px] border-black bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+          {currentUrl ? (
+            <img src={currentUrl} alt="preview" className="w-full h-full object-cover" />
+          ) : (
+            <ImageIcon className="h-8 w-8 text-gray-400" />
+          )}
+        </div>
+        <div className="flex-1 space-y-2">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading}
+            className="flex items-center gap-2 px-4 py-2 border-[2px] border-black bg-white font-black uppercase text-sm brutal-shadow-sm hover-brutal transition-all disabled:opacity-50"
+          >
+            <Upload className="h-4 w-4" />
+            {isUploading ? `MENGUPLOAD ${progress}%...` : "UPLOAD GAMBAR"}
+          </button>
+          <p className="text-xs font-bold text-gray-500 uppercase">JPG, PNG, WEBP maks 10MB</p>
+        </div>
+      </div>
+      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+    </div>
+  );
+}
 
 type Denomination = {
   id: number;
@@ -292,8 +341,9 @@ function ProductCard({
               <Input value={form.description} onChange={(e) => set("description", e.target.value)} className="h-10 border-[2px] border-black rounded-none font-bold" />
             </div>
             <div className="space-y-1 md:col-span-2">
-              <Label className="font-black uppercase text-xs">URL Gambar</Label>
-              <Input value={form.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} className="h-10 border-[2px] border-black rounded-none font-bold" />
+              <Label className="font-black uppercase text-xs">Gambar Produk</Label>
+              <ImageUploader currentUrl={form.imageUrl} onUploaded={(url) => set("imageUrl", url)} />
+              <Input value={form.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} className="h-8 border-[2px] border-black rounded-none font-bold text-xs" placeholder="atau tempel URL gambar..." />
             </div>
             <div className="flex items-center gap-6">
               <label className="flex items-center gap-2 cursor-pointer">
@@ -390,8 +440,9 @@ function AddProductModal({ onCreated, onClose }: { onCreated: (p: Product) => vo
               <Input value={form.description} onChange={(e) => set("description", e.target.value)} className="h-10 border-[2px] border-black rounded-none font-bold" placeholder="Deskripsi produk..." />
             </div>
             <div className="space-y-1 md:col-span-2">
-              <Label className="font-black uppercase text-xs">URL Gambar</Label>
-              <Input value={form.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} className="h-10 border-[2px] border-black rounded-none font-bold" placeholder="https://..." />
+              <Label className="font-black uppercase text-xs">Gambar Produk</Label>
+              <ImageUploader currentUrl={form.imageUrl} onUploaded={(url) => set("imageUrl", url)} />
+              <Input value={form.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} className="h-8 border-[2px] border-black rounded-none font-bold text-xs" placeholder="atau tempel URL gambar..." />
             </div>
             <div className="flex items-center gap-6">
               <label className="flex items-center gap-2 cursor-pointer">
