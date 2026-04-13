@@ -5,7 +5,6 @@ import { useListProducts, useListCategories, useGetTransactionStats, getListProd
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 
 export default function Home() {
   const { data: products, isLoading: loadingProducts } = useListProducts(undefined, { query: { queryKey: getListProductsQueryKey() } });
@@ -13,9 +12,12 @@ export default function Home() {
   const { data: stats } = useGetTransactionStats({ query: { queryKey: getGetTransactionStatsQueryKey() } });
 
   const popularProducts = products?.filter((p) => p.isPopular).slice(0, 8);
+  const mlProduct = products?.find(p => p.name.toLowerCase().includes("mobile legends"));
+  const ffProduct = products?.find(p => p.name.toLowerCase().includes("free fire"));
 
   return (
     <div className="flex flex-col gap-16 pb-16">
+      {/* Hero */}
       <section className="relative pt-8 pb-16 md:pt-16 md:pb-24 border-[3px] border-black bg-primary brutal-shadow-lg overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(black_1px,transparent_1px)] [background-size:16px_16px]"></div>
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center px-8 md:px-12">
@@ -48,7 +50,7 @@ export default function Home() {
                 </Button>
               </Link>
             </div>
-            
+
             {stats && (
               <div className="flex items-center gap-8 mt-8 pt-8 border-t-[3px] border-black">
                 <div className="bg-white border-[3px] border-black p-3 brutal-shadow-sm">
@@ -93,6 +95,84 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Recommended */}
+      <section className="space-y-8 mt-8">
+        <div className="flex items-center justify-between border-b-[3px] border-black pb-4">
+          <h2 className="text-4xl font-black uppercase flex items-center gap-3">
+            <div className="bg-accent p-2 border-[3px] border-black brutal-shadow-sm">
+              <Zap className="h-8 w-8 text-white" strokeWidth={3} />
+            </div>
+            RECOMMENDED
+          </h2>
+        </div>
+
+        {loadingProducts ? (
+          <div className="grid grid-cols-2 gap-4 md:gap-6">
+            <Skeleton className="aspect-[3/4] border-[3px] border-black rounded-none brutal-shadow" />
+            <Skeleton className="aspect-[3/4] border-[3px] border-black rounded-none brutal-shadow" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 md:gap-6">
+            {/* Mobile Legends */}
+            <Link href={`/products/${mlProduct?.id ?? ""}`}>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 }}
+              >
+                <Card className="group border-[3px] border-black bg-black rounded-none brutal-shadow hover-brutal transition-all cursor-pointer overflow-hidden">
+                  <CardContent className="p-0">
+                    <div className="aspect-[3/4] relative overflow-hidden bg-blue-900">
+                      <img
+                        src={mlProduct?.imageUrl || `https://ui-avatars.com/api/?name=Mobile+Legends&background=1a3a8f&color=fff&size=400`}
+                        alt="Mobile Legends"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+                      <div className="absolute top-2 right-2 z-20 bg-primary text-black border-[2px] border-black font-black px-2 py-0.5 text-xs shadow-[2px_2px_0px_0px_#000]">HOT</div>
+                      <div className="absolute bottom-0 left-0 right-0 p-3 z-10">
+                        <div className="text-[10px] font-black uppercase tracking-wider bg-primary text-black inline-block px-1.5 py-0.5 border border-black mb-1">MOONTON</div>
+                        <h3 className="font-black text-sm leading-tight uppercase text-white drop-shadow-[1px_1px_0px_#000]">MOBILE LEGENDS: BANG BANG</h3>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </Link>
+
+            {/* Free Fire */}
+            <Link href={`/products/${ffProduct?.id ?? ""}`}>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+              >
+                <Card className="group border-[3px] border-black bg-black rounded-none brutal-shadow hover-brutal transition-all cursor-pointer overflow-hidden">
+                  <CardContent className="p-0">
+                    <div className="aspect-[3/4] relative overflow-hidden bg-orange-900">
+                      <img
+                        src={ffProduct?.imageUrl || `https://ui-avatars.com/api/?name=Free+Fire&background=ff6600&color=fff&size=400`}
+                        alt="Free Fire"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+                      <div className="absolute top-2 right-2 z-20 bg-primary text-black border-[2px] border-black font-black px-2 py-0.5 text-xs shadow-[2px_2px_0px_0px_#000]">HOT</div>
+                      <div className="absolute bottom-0 left-0 right-0 p-3 z-10">
+                        <div className="text-[10px] font-black uppercase tracking-wider bg-primary text-black inline-block px-1.5 py-0.5 border border-black mb-1">GARENA</div>
+                        <h3 className="font-black text-sm leading-tight uppercase text-white drop-shadow-[1px_1px_0px_#000]">FREE FIRE</h3>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </Link>
+          </div>
+        )}
+      </section>
+
+      {/* Popular Right Now */}
       <section className="space-y-8 mt-8">
         <div className="flex items-center justify-between border-b-[3px] border-black pb-4">
           <div className="space-y-1">
@@ -126,8 +206,8 @@ export default function Home() {
                   <Card className="group border-[3px] border-black bg-black rounded-none brutal-shadow hover-brutal transition-all cursor-pointer overflow-hidden">
                     <CardContent className="p-0">
                       <div className="aspect-[3/4] relative overflow-hidden bg-gray-800">
-                        <img 
-                          src={product.imageUrl || `https://ui-avatars.com/api/?name=${product.name}&background=random&size=400`} 
+                        <img
+                          src={product.imageUrl || `https://ui-avatars.com/api/?name=${product.name}&background=random&size=400`}
                           alt={product.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
@@ -152,6 +232,7 @@ export default function Home() {
         )}
       </section>
 
+      {/* Categories */}
       <section className="space-y-8 mt-8 border-[3px] border-black bg-white p-6 md:p-8 brutal-shadow-lg relative overflow-hidden">
         <div className="absolute top-0 right-0 w-32 h-32 bg-primary border-l-[3px] border-b-[3px] border-black translate-x-16 -translate-y-16 rotate-45"></div>
         <h2 className="text-3xl font-black uppercase inline-block border-b-[3px] border-black pb-1 mb-4 relative z-10">CATEGORIES</h2>
@@ -186,6 +267,7 @@ export default function Home() {
         )}
       </section>
 
+      {/* Features */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
         <Card className="bg-primary rounded-none border-[3px] border-black p-6 flex flex-col items-start gap-4 brutal-shadow hover-brutal transition-all">
           <div className="bg-white border-[3px] border-black p-3 brutal-shadow-sm">
