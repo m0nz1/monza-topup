@@ -79,7 +79,8 @@ type Product = {
 };
 
 async function fetchProducts(): Promise<Product[]> {
-  const res = await fetch(`${BASE}/api/admin/products`);
+  const res = await fetch(`/api/admin/products`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
@@ -512,12 +513,207 @@ function AddProductModal({ onCreated, onClose }: { onCreated: (p: Product) => vo
   );
 }
 
+type Transaction = {
+  id: number;
+  orderId: string;
+  productName: string;
+  denominationLabel: string;
+  denominationPrice: number;
+  targetId: string;
+  targetServer: string | null;
+  customerEmail: string;
+  paymentMethod: string;
+  status: string;
+  createdAt: string;
+};
+
+async function fetchTransactions(): Promise<Transaction[]> {
+  const res = await fetch(`/api/transactions`);
+  return res.json();
+}
+
+async function updateTransaction(id: number, data: Partial<Transaction>): Promise<Transaction> {
+  const res = await fetch(`/api/transactions/admin/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error("Gagal update");
+  return res.json();
+}
+
+async function deleteTransaction(id: number): Promise<void> {
+  const res = await fetch(`/api/transactions/admin/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error("Gagal hapus");
+}
+
+function TransactionManager() {
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editForm, setEditForm] = useState<Partial<Transaction>>({});
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchTransactions().then(txs => {
+      setTransactions([...txs].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
+    }).finally(() => setLoading(false));
+  }, []);
+
+  const filtered = transactions.filter(t =>
+    t.orderId.toLowerCase().includes(search.toLowerCase()) ||
+    t.productName.toLowerCase().includes(search.toLowerCase()) ||
+    t.customerEmail.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const handleSave = async (id: number) => {
+    try {
+      const updated = await updateTransaction(id, editForm);
+      setTransactions(prev => prev.map(t => t.id === id ? updated : t));
+      setEditingId(null);
+      toast({ title: "✅ TRANSAKSI DIPERBARUI", className: "border-[3px] border-black rounded-none brutal-shadow font-black" });
+    } catch {
+      toast({ title: "❌ GAGAL UPDATE", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black" });
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (confirmDeleteId !== id) { setConfirmDeleteId(id); return; }
+    try {
+      await deleteTransaction(id);
+      setTransactions(prev => prev.filter(t => t.id !== id));
+      setConfirmDeleteId(null);
+      toast({ title: "🗑️ TRANSAKSI DIHAPUS", className: "border-[3px] border-black rounded-none brutal-shadow font-black" });
+    } catch {
+      toast({ title: "❌ GAGAL HAPUS", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black" });
+    }
+  };
+
+  const statusColors: Record<string, string> = {
+    pending: "bg-orange-500 text-white",
+    processing: "bg-blue-600 text-white",
+    success: "bg-emerald-400 text-black",
+    failed: "bg-red-500 text-white",
+  };
+
+  return (
+    <div className="space-y-4">
+      <Input
+        placeholder="CARI ORDER ID / PRODUK / EMAIL..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="h-12 border-[3px] border-black rounded-none font-black uppercase brutal-shadow text-base"
+      />
+
+      {loading ? (
+        <div className="text-center py-16 font-black uppercase text-xl">MEMUAT DATA...</div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map(t => (
+            <div key={t.id} className="border-[3px] border-black bg-white brutal-shadow">
+              {editingId === t.id ? (
+                <div className="p-5 space-y-4 bg-[#fafaf8]">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <Label className="font-black uppercase text-xs">Status</Label>
+                      <select
+                        value={editForm.status ?? t.status}
+                        onChange={(e) => setEditForm(f => ({ ...f, status: e.target.value }))}
+                        className="w-full h-10 border-[2px] border-black rounded-none font-bold px-3 mt-1"
+                      >
+                        <option value="pending">PENDING</option>
+                        <option value="processing">PROCESSING</option>
+                        <option value="success">SUCCESS</option>
+                        <option value="failed">FAILED</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="font-black uppercase text-xs">Customer Email</Label>
+                      <Input
+                        value={editForm.customerEmail ?? t.customerEmail}
+                        onChange={(e) => setEditForm(f => ({ ...f, customerEmail: e.target.value }))}
+                        className="h-10 border-[2px] border-black rounded-none font-bold mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="font-black uppercase text-xs">Target ID</Label>
+                      <Input
+                        value={editForm.targetId ?? t.targetId}
+                        onChange={(e) => setEditForm(f => ({ ...f, targetId: e.target.value }))}
+                        className="h-10 border-[2px] border-black rounded-none font-bold mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="font-black uppercase text-xs">Target Server</Label>
+                      <Input
+                        value={editForm.targetServer ?? t.targetServer ?? ""}
+                        onChange={(e) => setEditForm(f => ({ ...f, targetServer: e.target.value }))}
+                        className="h-10 border-[2px] border-black rounded-none font-bold mt-1"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex gap-3 pt-2 border-t-[2px] border-black">
+                    <Button onClick={() => handleSave(t.id)} className="h-10 px-6 rounded-none border-[2px] border-black bg-primary text-black font-black uppercase brutal-shadow-sm hover-brutal">
+                      <Save className="h-4 w-4 mr-2" /> SIMPAN
+                    </Button>
+                    <Button onClick={() => setEditingId(null)} variant="outline" className="h-10 px-4 rounded-none border-[2px] border-black font-black uppercase">
+                      BATAL
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between p-4 gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap gap-2 mb-1">
+                      <span className="text-[10px] font-black uppercase bg-black text-white px-2 py-0.5">{t.orderId}</span>
+                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 border-[2px] border-black ${statusColors[t.status] ?? "bg-gray-200"}`}>{t.status.toUpperCase()}</span>
+                    </div>
+                    <div className="font-black uppercase truncate">{t.productName} — {t.denominationLabel}</div>
+                    <div className="text-xs font-bold text-gray-500 uppercase">{t.customerEmail} · {t.targetId}{t.targetServer ? `/${t.targetServer}` : ""}</div>
+                    <div className="text-xs font-bold mt-1">
+                      {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(t.denominationPrice)}
+                      {" · "}
+                      {new Date(t.createdAt).toLocaleString('id-ID')}
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2 shrink-0">
+                    <button
+                      onClick={() => { setEditingId(t.id); setEditForm({}); }}
+                      className="p-2 border-[2px] border-black bg-white hover:bg-primary transition-colors brutal-shadow-sm"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(t.id)}
+                      className={`p-2 border-[2px] border-black transition-colors brutal-shadow-sm ${confirmDeleteId === t.id ? "bg-red-600 text-white" : "bg-white hover:bg-red-100"}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+          {filtered.length === 0 && (
+            <div className="text-center py-16 font-black uppercase text-gray-400 border-[3px] border-dashed border-gray-300">
+              Tidak ada transaksi ditemukan
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Admin() {
   const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem("admin_unlocked") === "1");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [showAdd, setShowAdd] = useState(false);
+  const [activeTab, setActiveTab] = useState<"products" | "transactions">("products");
 
   useEffect(() => {
     if (!unlocked) return;
@@ -546,6 +742,7 @@ export default function Admin() {
         />
       )}
 
+      {/* Header */}
       <div className="bg-primary border-[3px] border-black brutal-shadow-lg p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="bg-black border-[3px] border-black p-2 brutal-shadow-sm">
@@ -557,12 +754,14 @@ export default function Admin() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button
-            onClick={() => setShowAdd(true)}
-            className="h-11 px-5 rounded-none border-[3px] border-black bg-black text-primary font-black uppercase brutal-shadow hover-brutal transition-all flex items-center gap-2"
-          >
-            <Plus className="h-5 w-5" strokeWidth={3} /> PRODUK BARU
-          </Button>
+          {activeTab === "products" && (
+            <Button
+              onClick={() => setShowAdd(true)}
+              className="h-11 px-5 rounded-none border-[3px] border-black bg-black text-primary font-black uppercase brutal-shadow hover-brutal transition-all flex items-center gap-2"
+            >
+              <Plus className="h-5 w-5" strokeWidth={3} /> PRODUK BARU
+            </Button>
+          )}
           <Button
             onClick={logout}
             variant="outline"
@@ -573,58 +772,79 @@ export default function Admin() {
         </div>
       </div>
 
-      <div className="relative">
-        <Input
-          placeholder="CARI PRODUK..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="h-12 border-[3px] border-black rounded-none font-black uppercase brutal-shadow text-base"
-        />
+      {/* Tabs */}
+      <div className="flex border-[3px] border-black brutal-shadow w-fit">
+        <button
+          onClick={() => setActiveTab("products")}
+          className={`px-6 py-3 font-black uppercase text-sm border-r-[3px] border-black transition-colors ${activeTab === "products" ? "bg-primary" : "bg-white hover:bg-gray-100"}`}
+        >
+          PRODUK
+        </button>
+        <button
+          onClick={() => setActiveTab("transactions")}
+          className={`px-6 py-3 font-black uppercase text-sm transition-colors ${activeTab === "transactions" ? "bg-primary" : "bg-white hover:bg-gray-100"}`}
+        >
+          TRANSAKSI
+        </button>
       </div>
 
-      {loading ? (
-        <div className="text-center py-24 font-black uppercase text-xl">MEMUAT DATA...</div>
-      ) : (
-        <div className="space-y-3">
-{filtered.map((p, i) => (
-  <ProductCard
-    key={p.id}
-    product={p}
-    onSaved={(updated) => setProducts((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))}
-    onDeleted={() => setProducts((prev) => prev.filter((x) => x.id !== p.id))}
-    onMoveUp={i === 0 ? undefined : async () => {
-  const next = [...products];
-  const realIdx = products.findIndex((x) => x.id === p.id);
-  [next[realIdx - 1], next[realIdx]] = [next[realIdx], next[realIdx - 1]];
-  setProducts(next);
-  console.log("Reordering:", next.map((x) => x.id));
-await fetch(`/api/admin/products/reorder`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids: next.map((x) => x.id) }),
-  });
-}}
-onMoveDown={i === filtered.length - 1 ? undefined : async () => {
-  const next = [...products];
-  const realIdx = products.findIndex((x) => x.id === p.id);
-  [next[realIdx + 1], next[realIdx]] = [next[realIdx], next[realIdx + 1]];
-  setProducts(next);
-  console.log("Reordering:", next.map((x) => x.id));
-await fetch(`${BASE}/api/admin/products/reorder`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids: next.map((x) => x.id) }),
-  });
-}}
-  />
-))}
-          {filtered.length === 0 && (
-            <div className="text-center py-16 font-black uppercase text-gray-400 border-[3px] border-dashed border-gray-300">
-              Tidak ada produk ditemukan
+      {/* Products Tab */}
+      {activeTab === "products" && (
+        <>
+          <div className="relative">
+            <Input
+              placeholder="CARI PRODUK..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-12 border-[3px] border-black rounded-none font-black uppercase brutal-shadow text-base"
+            />
+          </div>
+          {loading ? (
+            <div className="text-center py-24 font-black uppercase text-xl">MEMUAT DATA...</div>
+          ) : (
+            <div className="space-y-3">
+              {filtered.map((p, i) => (
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  onSaved={(updated) => setProducts((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))}
+                  onDeleted={() => setProducts((prev) => prev.filter((x) => x.id !== p.id))}
+                  onMoveUp={i === 0 ? undefined : async () => {
+                    const next = [...products];
+                    const realIdx = products.findIndex((x) => x.id === p.id);
+                    [next[realIdx - 1], next[realIdx]] = [next[realIdx], next[realIdx - 1]];
+                    setProducts(next);
+                    await fetch(`/api/admin/products/reorder`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ ids: next.map((x) => x.id) }),
+                    });
+                  }}
+                  onMoveDown={i === filtered.length - 1 ? undefined : async () => {
+                    const next = [...products];
+                    const realIdx = products.findIndex((x) => x.id === p.id);
+                    [next[realIdx + 1], next[realIdx]] = [next[realIdx], next[realIdx + 1]];
+                    setProducts(next);
+                    await fetch(`/api/admin/products/reorder`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ ids: next.map((x) => x.id) }),
+                    });
+                  }}
+                />
+              ))}
+              {filtered.length === 0 && (
+                <div className="text-center py-16 font-black uppercase text-gray-400 border-[3px] border-dashed border-gray-300">
+                  Tidak ada produk ditemukan
+                </div>
+              )}
             </div>
           )}
-        </div>
+        </>
       )}
+
+      {/* Transactions Tab */}
+      {activeTab === "transactions" && <TransactionManager />}
     </div>
   );
 }
