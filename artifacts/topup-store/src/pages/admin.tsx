@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { useUpload } from "@workspace/object-storage-web";
 
-const ADMIN_PASSWORD = "admin123";
+const ADMIN_PASSWORD = "monza123";
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
 
 function ImageUploader({ currentUrl, onUploaded }: { currentUrl: string; onUploaded: (url: string) => void }) {
@@ -229,13 +229,41 @@ function DenomEditor({
                 placeholder="Opsional"
               />
             </div>
-            <button
-              type="button"
-              onClick={() => remove(i)}
-              className="mt-4 p-1.5 border-[2px] border-black bg-red-500 text-white hover:bg-red-600 transition-colors"
-            >
-              <X className="h-3 w-3" />
-            </button>
+            <div className="flex flex-col gap-1 mt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  if (i === 0) return;
+                  const next = [...denoms];
+                  [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                  onChange(next);
+                }}
+                disabled={i === 0}
+                className="p-1 border-[2px] border-black bg-white disabled:opacity-30 hover:bg-gray-100 transition-colors"
+              >
+                <ChevronUp className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (i === denoms.length - 1) return;
+                  const next = [...denoms];
+                  [next[i + 1], next[i]] = [next[i], next[i + 1]];
+                  onChange(next);
+                }}
+                disabled={i === denoms.length - 1}
+                className="p-1 border-[2px] border-black bg-white disabled:opacity-30 hover:bg-gray-100 transition-colors"
+              >
+                <ChevronDown className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => remove(i)}
+                className="p-1.5 border-[2px] border-black bg-red-500 text-white hover:bg-red-600 transition-colors"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
           </div>
         ))}
         {denoms.length === 0 && (
@@ -252,10 +280,14 @@ function ProductCard({
   product,
   onSaved,
   onDeleted,
+  onMoveUp,
+  onMoveDown,
 }: {
   product: Product;
   onSaved: (p: Product) => void;
   onDeleted: () => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<Product>({ ...product });
@@ -313,6 +345,18 @@ function ProductCard({
         <div className="flex items-center gap-2">
           {product.isPopular && <span className="bg-primary border-[2px] border-black text-[10px] font-black px-2 py-0.5 uppercase">HOT</span>}
           {product.isNew && <span className="bg-blue-500 text-white border-[2px] border-black text-[10px] font-black px-2 py-0.5 uppercase">NEW</span>}
+          <button type="button" onClick={(e) => { e.stopPropagation(); onMoveUp?.(); }}
+  disabled={!onMoveUp}
+  className="p-1 border-[2px] border-black bg-white disabled:opacity-30 hover:bg-gray-100 transition-colors">
+  <ChevronUp className="h-3 w-3" />
+</button>
+<button type="button" onClick={(e) => { e.stopPropagation(); onMoveDown?.(); }}
+  disabled={!onMoveDown}
+  className="p-1 border-[2px] border-black bg-white disabled:opacity-30 hover:bg-gray-100 transition-colors">
+  <ChevronDown className="h-3 w-3" />
+</button>
+          
+          
           {open ? <ChevronUp className="h-5 w-5" strokeWidth={3} /> : <ChevronDown className="h-5 w-5" strokeWidth={3} />}
         </div>
       </div>
@@ -542,14 +586,38 @@ export default function Admin() {
         <div className="text-center py-24 font-black uppercase text-xl">MEMUAT DATA...</div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              onSaved={(updated) => setProducts((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))}
-              onDeleted={() => setProducts((prev) => prev.filter((x) => x.id !== p.id))}
-            />
-          ))}
+{filtered.map((p, i) => (
+  <ProductCard
+    key={p.id}
+    product={p}
+    onSaved={(updated) => setProducts((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))}
+    onDeleted={() => setProducts((prev) => prev.filter((x) => x.id !== p.id))}
+    onMoveUp={i === 0 ? undefined : async () => {
+  const next = [...products];
+  const realIdx = products.findIndex((x) => x.id === p.id);
+  [next[realIdx - 1], next[realIdx]] = [next[realIdx], next[realIdx - 1]];
+  setProducts(next);
+  console.log("Reordering:", next.map((x) => x.id));
+await fetch(`/api/admin/products/reorder`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids: next.map((x) => x.id) }),
+  });
+}}
+onMoveDown={i === filtered.length - 1 ? undefined : async () => {
+  const next = [...products];
+  const realIdx = products.findIndex((x) => x.id === p.id);
+  [next[realIdx + 1], next[realIdx]] = [next[realIdx], next[realIdx + 1]];
+  setProducts(next);
+  console.log("Reordering:", next.map((x) => x.id));
+await fetch(`${BASE}/api/admin/products/reorder`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids: next.map((x) => x.id) }),
+  });
+}}
+  />
+))}
           {filtered.length === 0 && (
             <div className="text-center py-16 font-black uppercase text-gray-400 border-[3px] border-dashed border-gray-300">
               Tidak ada produk ditemukan

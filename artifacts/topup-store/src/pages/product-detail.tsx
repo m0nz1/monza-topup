@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Gamepad2, Info, ShoppingCart, Zap } from "lucide-react";
+import { Gamepad2, Info, ShoppingCart, Zap, Search, CheckCircle2, Loader2 } from "lucide-react";
 import { useGetProduct, getGetProductQueryKey } from "@workspace/api-client-react";
 import { useCheckout } from "../lib/checkout-store";
 import { Button } from "@/components/ui/button";
@@ -25,9 +25,66 @@ export default function ProductDetail() {
   const [selectedDenom, setSelectedDenom] = useState<Denomination | null>(null);
   const [targetId, setTargetId] = useState("");
   const [targetServer, setTargetServer] = useState("");
+  const [nickname, setNickname] = useState<string | null>(null);
+  const [checkingNick, setCheckingNick] = useState(false);
+
+  const isML = product?.categorySlug === "mobile_legends" || product?.name?.toLowerCase().includes("mobile legends");
+  const isFF = product?.categorySlug === "free_fire" || product?.name?.toLowerCase().includes("free fire");
+  const isEwallet = ["ewallet", "gopay", "dana", "ovo", "shopeepay"].some(
+    s => product?.categorySlug?.includes(s) || product?.name?.toLowerCase().includes(s)
+  );
+  const isPulsa = product?.categorySlug?.includes("pulsa") || product?.name?.toLowerCase().includes("pulsa");
+
+  const showZoneId = isML;
+  const showNote = isEwallet || isPulsa;
+  const noteLabel = isPulsa ? "NOMOR TELEPON" : "NOMOR HP / AKUN";
 
   const formatRupiah = (amount: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
+  };
+
+  const checkNicknameML = async () => {
+    if (!targetId || !targetServer) {
+      toast({ title: "MASUKKAN USER ID DAN ZONE ID", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black uppercase" });
+      return;
+    }
+    setCheckingNick(true);
+    setNickname(null);
+    try {
+      const res = await fetch(`https://api.isan.eu.org/nickname/ml?id=${targetId}&server=${targetServer}`);
+      const data = await res.json();
+      if (data?.name) {
+        setNickname(data.name);
+      } else {
+        toast({ title: "NICKNAME TIDAK DITEMUKAN", description: "Pastikan User ID dan Zone ID benar.", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black uppercase" });
+      }
+    } catch {
+      toast({ title: "GAGAL CEK NICKNAME", description: "Coba lagi beberapa saat.", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black uppercase" });
+    } finally {
+      setCheckingNick(false);
+    }
+  };
+
+  const checkNicknameFF = async () => {
+    if (!targetId) {
+      toast({ title: "MASUKKAN USER ID", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black uppercase" });
+      return;
+    }
+    setCheckingNick(true);
+    setNickname(null);
+    try {
+      const res = await fetch(`https://api.isan.eu.org/nickname/ff?id=${targetId}`);
+      const data = await res.json();
+      if (data?.name) {
+        setNickname(data.name);
+      } else {
+        toast({ title: "NICKNAME TIDAK DITEMUKAN", description: "Pastikan User ID benar.", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black uppercase" });
+      }
+    } catch {
+      toast({ title: "GAGAL CEK NICKNAME", description: "Coba lagi beberapa saat.", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black uppercase" });
+    } finally {
+      setCheckingNick(false);
+    }
   };
 
   const handleCheckout = () => {
@@ -40,13 +97,7 @@ export default function ProductDetail() {
       toast({ title: "ENTER YOUR GAME ID", variant: "destructive", className: "border-[3px] border-black rounded-none brutal-shadow font-black uppercase" });
       return;
     }
-
-    setCheckoutData({
-      product,
-      denomination: selectedDenom,
-      targetId,
-      targetServer
-    });
+    setCheckoutData({ product, denomination: selectedDenom, targetId, targetServer });
     setLocation("/checkout");
   };
 
@@ -74,15 +125,25 @@ export default function ProductDetail() {
     );
   }
 
+  const NicknameResult = () => nickname ? (
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex items-center gap-3 bg-emerald-400 border-[3px] border-black p-4 brutal-shadow-sm"
+    >
+      <CheckCircle2 className="w-6 h-6 text-black shrink-0" strokeWidth={3} />
+      <div>
+        <div className="text-xs font-black uppercase">NICKNAME DITEMUKAN</div>
+        <div className="text-xl font-black uppercase">{nickname}</div>
+      </div>
+    </motion.div>
+  ) : null;
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-16">
-      {/* Left Column: Product Info */}
+      {/* Left Column */}
       <div className="lg:col-span-1 space-y-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <Card className="border-[3px] border-black bg-white rounded-none brutal-shadow-lg overflow-hidden">
             <div className="relative bg-primary p-8 border-b-[3px] border-black">
               <img 
@@ -96,12 +157,10 @@ export default function ProductDetail() {
                 {product.publisher}
               </div>
               <h1 className="text-3xl font-black mb-4 leading-tight uppercase">{product.name}</h1>
-              
               <div className="flex flex-wrap gap-2 mb-6">
                 <div className="bg-[#fafaf8] border-[2px] border-black font-bold uppercase text-xs px-2 py-1 shadow-[2px_2px_0px_#000] flex items-center"><Gamepad2 className="w-4 h-4 mr-1" /> {product.category}</div>
                 <div className="bg-primary border-[2px] border-black font-bold uppercase text-xs px-2 py-1 shadow-[2px_2px_0px_#000] flex items-center"><Zap className="w-4 h-4 mr-1" /> INSTANT</div>
               </div>
-
               <div className="space-y-4 font-bold text-sm">
                 <p className="leading-relaxed border-l-[4px] border-primary pl-4">{product.description}</p>
                 <div className="bg-accent text-white p-4 border-[3px] border-black flex gap-3 brutal-shadow-sm">
@@ -116,13 +175,9 @@ export default function ProductDetail() {
         </motion.div>
       </div>
 
-      {/* Right Column: Order Form */}
+      {/* Right Column */}
       <div className="lg:col-span-2 space-y-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }}>
           <Card className="border-[3px] border-black bg-white rounded-none brutal-shadow-lg">
             <CardHeader className="pb-4 border-b-[3px] border-black bg-primary">
               <div className="flex items-center gap-4">
@@ -135,36 +190,83 @@ export default function ProductDetail() {
             </CardHeader>
             <CardContent className="p-6 md:p-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* User ID — selalu muncul */}
                 <div className="space-y-3">
-                  <Label htmlFor="targetId" className="font-black uppercase text-base">USER ID / GAME ID <span className="text-destructive text-xl leading-none">*</span></Label>
+                  <Label htmlFor="targetId" className="font-black uppercase text-base">
+                    {showNote ? "NOMOR HP / AKUN" : "USER ID / GAME ID"} <span className="text-destructive text-xl leading-none">*</span>
+                  </Label>
                   <Input 
                     id="targetId" 
-                    placeholder="e.g. 12345678" 
+                    placeholder={showNote ? "e.g. 08123456789" : "e.g. 12345678"} 
                     value={targetId}
-                    onChange={(e) => setTargetId(e.target.value)}
-                    className="bg-[#fafaf8] border-[3px] border-black rounded-none brutal-shadow-sm focus:ring-0 focus:shadow-[1px_1px_0px_#000] focus:translate-x-[1px] focus:translate-y-[1px] transition-all h-14 font-black text-lg"
+                    onChange={(e) => { setTargetId(e.target.value); setNickname(null); }}
+                    className="bg-[#fafaf8] border-[3px] border-black rounded-none brutal-shadow-sm focus:ring-0 h-14 font-black text-lg"
                   />
                 </div>
-                <div className="space-y-3">
-                  <Label htmlFor="targetServer" className="font-black uppercase text-base">ZONE / SERVER ID <span className="text-gray-500 text-xs font-bold">(IF APPLICABLE)</span></Label>
-                  <Input 
-                    id="targetServer" 
-                    placeholder="e.g. 1234" 
-                    value={targetServer}
-                    onChange={(e) => setTargetServer(e.target.value)}
-                    className="bg-[#fafaf8] border-[3px] border-black rounded-none brutal-shadow-sm focus:ring-0 focus:shadow-[1px_1px_0px_#000] focus:translate-x-[1px] focus:translate-y-[1px] transition-all h-14 font-black text-lg"
-                  />
-                </div>
+
+                {/* Zone ID — hanya ML */}
+                {showZoneId && (
+                  <div className="space-y-3">
+                    <Label htmlFor="targetServer" className="font-black uppercase text-base">ZONE / SERVER ID <span className="text-destructive text-xl leading-none">*</span></Label>
+                    <Input 
+                      id="targetServer" 
+                      placeholder="e.g. 1234" 
+                      value={targetServer}
+                      onChange={(e) => { setTargetServer(e.target.value); setNickname(null); }}
+                      className="bg-[#fafaf8] border-[3px] border-black rounded-none brutal-shadow-sm focus:ring-0 h-14 font-black text-lg"
+                    />
+                  </div>
+                )}
+
+                {/* Kolom tambahan untuk produk lain yg bukan ewallet/pulsa/ML/FF */}
+                {!showZoneId && !showNote && !isFF && (
+                  <div className="space-y-3">
+                    <Label htmlFor="targetServer" className="font-black uppercase text-base">ZONE / SERVER ID <span className="text-gray-500 text-xs font-bold">(IF APPLICABLE)</span></Label>
+                    <Input 
+                      id="targetServer" 
+                      placeholder="e.g. 1234" 
+                      value={targetServer}
+                      onChange={(e) => setTargetServer(e.target.value)}
+                      className="bg-[#fafaf8] border-[3px] border-black rounded-none brutal-shadow-sm focus:ring-0 h-14 font-black text-lg"
+                    />
+                  </div>
+                )}
               </div>
+
+              {/* Cek Nickname ML */}
+              {isML && (
+                <div className="mt-6 space-y-3">
+                  <Button
+                    type="button"
+                    onClick={checkNicknameML}
+                    disabled={checkingNick || !targetId || !targetServer}
+                    className="h-12 px-6 rounded-none border-[3px] border-black bg-black text-primary font-black uppercase brutal-shadow hover-brutal transition-all flex items-center gap-2"
+                  >
+                    {checkingNick ? <><Loader2 className="w-4 h-4 animate-spin" /> CHECKING...</> : <><Search className="w-4 h-4" /> CEK NICKNAME</>}
+                  </Button>
+                  <NicknameResult />
+                </div>
+              )}
+
+              {/* Cek Nickname FF */}
+              {isFF && (
+                <div className="mt-6 space-y-3">
+                  <Button
+                    type="button"
+                    onClick={checkNicknameFF}
+                    disabled={checkingNick || !targetId}
+                    className="h-12 px-6 rounded-none border-[3px] border-black bg-black text-primary font-black uppercase brutal-shadow hover-brutal transition-all flex items-center gap-2"
+                  >
+                    {checkingNick ? <><Loader2 className="w-4 h-4 animate-spin" /> CHECKING...</> : <><Search className="w-4 h-4" /> CEK NICKNAME</>}
+                  </Button>
+                  <NicknameResult />
+                </div>
+              )}
             </CardContent>
           </Card>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }}>
           <Card className="border-[3px] border-black bg-white rounded-none brutal-shadow-lg overflow-visible">
             <CardHeader className="pb-4 border-b-[3px] border-black bg-primary">
               <div className="flex items-center gap-4">
@@ -195,9 +297,7 @@ export default function ProductDetail() {
                         </div>
                       )}
                       <div>
-                        <div className="font-black text-lg md:text-xl leading-tight mb-2 uppercase">
-                          {denom.label}
-                        </div>
+                        <div className="font-black text-lg md:text-xl leading-tight mb-2 uppercase">{denom.label}</div>
                         {denom.bonus && (
                           <div className="text-xs font-black uppercase inline-flex items-center bg-emerald-400 px-2 py-1 text-black border-[2px] border-black shadow-[2px_2px_0px_#000] mb-2 -rotate-2">
                             +{denom.bonus} BONUS
@@ -216,12 +316,7 @@ export default function ProductDetail() {
         </motion.div>
 
         {/* Sticky Checkout Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="sticky bottom-4 z-40 mt-8"
-        >
+        <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }} className="sticky bottom-4 z-40 mt-8">
           <div className="bg-white border-[4px] border-black p-4 md:p-6 shadow-[8px_8px_0px_0px_#000] flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4 w-full md:w-auto">
               <div className="hidden md:flex bg-primary w-14 h-14 items-center justify-center border-[3px] border-black brutal-shadow-sm">
@@ -234,7 +329,6 @@ export default function ProductDetail() {
                 </div>
               </div>
             </div>
-            
             <Button 
               size="lg" 
               className="w-full md:w-auto h-16 px-10 rounded-none border-[3px] border-black bg-primary text-black hover:bg-primary/90 text-xl font-black uppercase brutal-shadow hover-brutal transition-all"
@@ -250,22 +344,10 @@ export default function ProductDetail() {
   );
 }
 
-// Temporary icon component for the selected state
 function Check(props: any) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
       <polyline points="20 6 9 17 4 12" />
     </svg>
-  )
+  );
 }

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, productsTable } from "@workspace/db";
-import { eq, inArray, notInArray } from "drizzle-orm";
+import { eq, inArray, notInArray, asc } from "drizzle-orm";
 import { ListProductsQueryParams, GetProductParams } from "@workspace/api-zod";
 
 const router = Router();
@@ -9,7 +9,7 @@ const gameSlugs = new Set(["mobile_legends", "free_fire", "pubg", "genshin", "va
 const removedSlugs = new Set(["token_listrik"]);
 
 router.get("/categories", async (req, res) => {
-  const products = await db.select().from(productsTable);
+  const products = await db.select().from(productsTable).orderBy(asc(productsTable.sortOrder));
   const categoryMap = new Map<string, { id: number; name: string; slug: string; icon: string; count: number }>();
 
   const categoryIcons: Record<string, string> = {
@@ -27,25 +27,14 @@ router.get("/categories", async (req, res) => {
     const name = gameSlugs.has(p.categorySlug) ? "Game" : p.category;
 
     if (!categoryMap.has(slug)) {
-      categoryMap.set(slug, {
-        id: catId++,
-        name,
-        slug,
-        icon: categoryIcons[slug] || "🎮",
-        count: 0,
-      });
+      categoryMap.set(slug, { id: catId++, name, slug, icon: categoryIcons[slug] || "🎮", count: 0 });
     }
-    const cat = categoryMap.get(slug)!;
-    cat.count++;
+    categoryMap.get(slug)!.count++;
   }
 
   res.json(
     Array.from(categoryMap.values()).map((c) => ({
-      id: c.id,
-      name: c.name,
-      slug: c.slug,
-      icon: c.icon,
-      productCount: c.count,
+      id: c.id, name: c.name, slug: c.slug, icon: c.icon, productCount: c.count,
     }))
   );
 });
@@ -59,11 +48,11 @@ router.get("/", async (req, res) => {
 
   let rows;
   if (category === "game") {
-    rows = await db.select().from(productsTable).where(inArray(productsTable.categorySlug, gameSlugsArr));
+    rows = await db.select().from(productsTable).where(inArray(productsTable.categorySlug, gameSlugsArr)).orderBy(asc(productsTable.sortOrder));
   } else if (category) {
-    rows = await db.select().from(productsTable).where(eq(productsTable.categorySlug, category));
+    rows = await db.select().from(productsTable).where(eq(productsTable.categorySlug, category)).orderBy(asc(productsTable.sortOrder));
   } else {
-    rows = await db.select().from(productsTable).where(notInArray(productsTable.categorySlug, removedSlugsArr));
+    rows = await db.select().from(productsTable).where(notInArray(productsTable.categorySlug, removedSlugsArr)).orderBy(asc(productsTable.sortOrder));
   }
 
   res.json(rows);

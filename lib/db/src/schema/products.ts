@@ -21,6 +21,7 @@ export const productsTable = pgTable("products", {
   denominations: jsonb("denominations").notNull().$type<z.infer<typeof denominationsSchema>>(),
   isPopular: boolean("is_popular").notNull().default(false),
   isNew: boolean("is_new").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
 });
 
 export const insertProductSchema = createInsertSchema(productsTable).omit({ id: true });
